@@ -63,6 +63,10 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+The repository includes the trained final checkpoints in `checkpoints/<accent>/`.
+This means that inference can be tested immediately after cloning and installing
+the dependencies; training from scratch is only needed to produce a new model.
+
 ## Usage and Commands
 
 Run all commands below from the repository root.

@@ -62,6 +62,10 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+O repositório já inclui os checkpoints finais treinados em
+`checkpoints/<sotaque>/`. Portanto, a inferência pode ser testada imediatamente
+após clonar o projeto e instalar as dependências; não é necessário treinar do zero.
+
 ## Uso e Comandos
 
 Execute todos os comandos abaixo a partir da raiz do repositório.
