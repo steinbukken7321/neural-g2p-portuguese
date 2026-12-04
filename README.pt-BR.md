@@ -64,58 +64,140 @@ pip install -r requirements.txt
 
 ## Uso e Comandos
 
-### Treinamento e Monitoramento
+Execute todos os comandos abaixo a partir da raiz do repositório.
 
-Para iniciar o treinamento do modelo neural G2P utilizando as configurações do projeto e os recursos de dataset/léxico:
+### Treinamento
 
 ```bash
+# Treina o sotaque padrão de São Paulo (spx)
 python train.py
+
+# Treina um sotaque específico
+python train.py --sotaque spx
+python train.py --sotaque spo
+python train.py --sotaque rjx
+python train.py --sotaque rjo
+python train.py --sotaque mpx
+python train.py --sotaque map
+python train.py --sotaque lbx
+python train.py --sotaque lbn
+python train.py --sotaque lda
+python train.py --sotaque dli
+
+# Treina todos os sotaques encontrados em resources/lexicons, um por vez
+python train.py --sotaque all
+
+# Ajuda do script de treinamento
+python train.py --help
 ```
 
-Para iniciar o TensorBoard e acompanhar as curvas de treinamento e validação armazenadas no diretório `log`:
+Os sotaques disponíveis são `spx`, `spo`, `rjx`, `rjo`, `mpx`, `map`, `lbx`, `lbn`, `lda` e `dli`. Os parâmetros de modelo e treinamento estão em `utils/config.py`.
+
+Para alterar temporariamente o número de épocas no PowerShell:
+
+```powershell
+$env:EPOCHS="5"
+python train.py --sotaque spx
+Remove-Item Env:EPOCHS
+```
+
+### Monitoramento com TensorBoard
 
 ```bash
+# Todos os modelos
 tensorboard --logdir log --bind_all
+
+# Apenas um sotaque
+tensorboard --logdir log/spx --bind_all
 ```
 
-Os parâmetros de treinamento podem ser encontrados em `config.py`.
-
-### Inferência e Visualização de Atenção
-
-Para executar a inferência G2P em uma frase de entrada e obter a transcrição fonética segmentada:
+### Inferência
 
 ```bash
-# Exemplo em PT-BR
-python inference.py --sentence 'olá, vamos testar esse projeto.'
-o|l|a| |,| |v|a|m|ʊ|s| |t|e|s|t|a| |e|s|i| |p|ɾ|o|ʒ|e|t|ʊ| |.
-```
+# Inferência padrão em IPA
+python inference.py
 
-Para executar a inferência enquanto gera/exibe visualizações dos pesos de atenção (`--visualize`) e inspecionar como os grafemas se alinham aos fonemas gerados:
+# Frase personalizada
+python inference.py --sentence "olá, vamos testar esse projeto."
 
-```bash
-# Exemplo em PT-BR
-python inference.py --visualize --sentence 'olá, vamos testar esse projeto.'
-o|l|a| |,| |v|a|m|ʊ|s| |t|e|s|t|a| |e|s|i| |p|ɾ|o|ʒ|e|t|ʊ| |.
-```
+# Selecionar sotaque e formato
+python inference.py --sotaque spx --sentence "português brasileiro"
+python inference.py --sotaque rjx --format ipa --sentence "cidade maravilhosa"
+python inference.py --sotaque rjo --format xsampa --sentence "Rio de Janeiro"
 
-Para verificar parâmetros opcionais implementados no script, como formato de saída (IPA / X-SAMPA) ou seleção de sotaque (`--sotaque`):
+# Visualização da atenção
+python inference.py --visualize --sentence "olá, vamos testar esse projeto."
+python inference.py --sotaque spx --visualize --format xsampa --sentence "palavra"
 
-```bash
+# Mostrar todas as opções
 python inference.py --help
 ```
 
-### Testes em Lote e de Sotaques
+As visualizações são gravadas em `attention/<sotaque>/<palavra>.png`. Os formatos disponíveis são `ipa` e `xsampa`.
 
-Para executar testes G2P em lote sobre listas de entrada (como `list.txt`), salvando os resultados em `results/resultado_<sotaque>.txt` (usando `spx` como sotaque padrão):
+### Testes em lote
 
 ```bash
+# Usa list.txt e salva em results/resultado_spx.txt
 python batch_test.py
+
+# Sotaque e arquivos personalizados
+python batch_test.py --sotaque rjx
+python batch_test.py --sotaque spx --list_path list.txt --output_path resultado_spx.txt
+
+# Visualizar a atenção de cada palavra
+python batch_test.py --sotaque spx --visualize
+
+# Todas as opções
+python batch_test.py --help
 ```
 
-Para executar testes entre todos os sotaques/variantes disponíveis, exibindo a saída diretamente no terminal:
+O nome padrão do arquivo de saída é `resultado_<sotaque>.txt`, dentro da pasta `results`.
+
+### Testes entre todas as regiões
 
 ```bash
+# Teste rápido do projeto com as 10 regiões e dois formatos
 python test_all_accents.py
+
+# Mesma suíte localizada em evaluation
+python evaluation/test_all_accents.py
+```
+
+### Avaliação métrica
+
+```bash
+# Avalia um sotaque completo
+python evaluation/evaluate.py --sotaque spx
+
+# Avalia uma amostra reproducível
+python evaluation/evaluate.py --sotaque rjx --sample_size 100
+python evaluation/evaluate.py --sotaque spx --sample_size 500 --seed 42
+
+# Define o relatório CSV de divergências
+python evaluation/evaluate.py --sotaque spx --report_path eval_spx.csv
+
+# Todas as opções
+python evaluation/evaluate.py --help
+```
+
+O relatório padrão é `eval_<sotaque>.csv`. A saída informa Word Accuracy e Phoneme Error Rate.
+
+### Suíte completa de testes
+
+```bash
+# Todas as 10 regiões, até 1000 palavras por região
+python evaluation/full_test.py
+
+# Regiões específicas
+python evaluation/full_test.py --regions spx rjx
+python evaluation/full_test.py --regions lda rjo spo
+
+# Número personalizado de palavras
+python evaluation/full_test.py --n 250
+
+# Teste rápido de treinamento por uma região (uma época)
+python evaluation/full_test.py --smoke-train spx
 ```
 
 ## Como Contribuir

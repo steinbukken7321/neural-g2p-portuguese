@@ -65,58 +65,140 @@ pip install -r requirements.txt
 
 ## Usage and Commands
 
-### Training and Monitoring
+Run all commands below from the repository root.
 
-To start training the neural G2P model using the project configuration and dataset/lexicon resources:
+### Training
 
 ```bash
+# Train the default São Paulo (spx) accent
 python train.py
+
+# Train a specific accent
+python train.py --sotaque spx
+python train.py --sotaque spo
+python train.py --sotaque rjx
+python train.py --sotaque rjo
+python train.py --sotaque mpx
+python train.py --sotaque map
+python train.py --sotaque lbx
+python train.py --sotaque lbn
+python train.py --sotaque lda
+python train.py --sotaque dli
+
+# Train every accent found in resources/lexicons, one at a time
+python train.py --sotaque all
+
+# Training script help
+python train.py --help
 ```
 
-To launch TensorBoard and monitor training and validation curves stored in the `log` directory:
+The available accents are `spx`, `spo`, `rjx`, `rjo`, `mpx`, `map`, `lbx`, `lbn`, `lda`, and `dli`. Model and training parameters are in `utils/config.py`.
+
+To temporarily change the epoch count in PowerShell:
+
+```powershell
+$env:EPOCHS="5"
+python train.py --sotaque spx
+Remove-Item Env:EPOCHS
+```
+
+### TensorBoard Monitoring
 
 ```bash
+# All models
 tensorboard --logdir log --bind_all
+
+# One accent only
+tensorboard --logdir log/spx --bind_all
 ```
 
-Training parameters can be found in `config.py`.
-
-### Inference and Attention Visualization
-
-To run G2P inference on an input sentence and get the segmented phonetic transcription:
+### Inference
 
 ```bash
-# PT-BR example
-python inference.py --sentence 'olá, vamos testar esse projeto.'
-o|l|a| |,| |v|a|m|ʊ|s| |t|e|s|t|a| |e|s|i| |p|ɾ|o|ʒ|e|t|ʊ| |.
-```
+# Default IPA inference
+python inference.py
 
-To run inference while generating/displaying attention weight visualizations (`--visualize`) and inspect how graphemes align with generated phonemes:
+# Custom sentence
+python inference.py --sentence "olá, vamos testar esse projeto."
 
-```bash
-# PT-BR example
-python inference.py --visualize --sentence 'olá, vamos testar esse projeto.'
-o|l|a| |,| |v|a|m|ʊ|s| |t|e|s|t|a| |e|s|i| |p|ɾ|o|ʒ|e|t|ʊ| |.
-```
+# Select accent and format
+python inference.py --sotaque spx --sentence "português brasileiro"
+python inference.py --sotaque rjx --format ipa --sentence "cidade maravilhosa"
+python inference.py --sotaque rjo --format xsampa --sentence "Rio de Janeiro"
 
-To check optional parameters implemented in the script, such as output format (IPA / X-SAMPA) or accent selection (`--sotaque`):
+# Attention visualization
+python inference.py --visualize --sentence "olá, vamos testar esse projeto."
+python inference.py --sotaque spx --visualize --format xsampa --sentence "palavra"
 
-```bash
+# Show all options
 python inference.py --help
 ```
 
-### Batch and Accent Testing
+Visualizations are saved to `attention/<accent>/<word>.png`. Available formats are `ipa` and `xsampa`.
 
-To run batch G2P tests over input lists (such as `list.txt`), saving results to `results/resultado_<accent>.txt` (using `spx` as default accent):
+### Batch Testing
 
 ```bash
+# Use list.txt and save to results/resultado_spx.txt
 python batch_test.py
+
+# Custom accent and files
+python batch_test.py --sotaque rjx
+python batch_test.py --sotaque spx --list_path list.txt --output_path resultado_spx.txt
+
+# Visualize attention for each word
+python batch_test.py --sotaque spx --visualize
+
+# Show all options
+python batch_test.py --help
 ```
 
-To run tests across all available accents/variants, streaming output directly to the terminal:
+The default output filename is `resultado_<accent>.txt`, inside the `results` directory.
+
+### Testing Across All Regions
 
 ```bash
+# Quick project test across 10 regions and both formats
 python test_all_accents.py
+
+# Same suite from the evaluation directory
+python evaluation/test_all_accents.py
+```
+
+### Metric Evaluation
+
+```bash
+# Evaluate a complete accent
+python evaluation/evaluate.py --sotaque spx
+
+# Evaluate a reproducible sample
+python evaluation/evaluate.py --sotaque rjx --sample_size 100
+python evaluation/evaluate.py --sotaque spx --sample_size 500 --seed 42
+
+# Set the mismatch CSV report path
+python evaluation/evaluate.py --sotaque spx --report_path eval_spx.csv
+
+# Show all options
+python evaluation/evaluate.py --help
+```
+
+The default report is `eval_<accent>.csv`. Output includes Word Accuracy and Phoneme Error Rate.
+
+### Complete Test Suite
+
+```bash
+# All 10 regions, up to 1000 words per region
+python evaluation/full_test.py
+
+# Specific regions
+python evaluation/full_test.py --regions spx rjx
+python evaluation/full_test.py --regions lda rjo spo
+
+# Custom word count
+python evaluation/full_test.py --n 250
+
+# Quick one-epoch training test for one region
+python evaluation/full_test.py --smoke-train spx
 ```
 
 ## Contributing
