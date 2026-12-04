@@ -10,6 +10,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 ACCENTS = sorted(path.stem for path in (PROJECT_ROOT / "resources" / "lexicons").glob("*.json"))
 
 parser = argparse.ArgumentParser(
@@ -125,7 +128,10 @@ def main():
     print(f'Word Accuracy (match exato): {word_accuracy:.2f}%')
     print(f'Phoneme Error Rate: {phoneme_error_rate:.2f}%')
 
-    report_path = args.report_path or f'eval_{DataConfig.sotaque}.csv'
+    report_path = Path(args.report_path) if args.report_path else PROJECT_ROOT / f'eval_{DataConfig.sotaque}.csv'
+    if not report_path.is_absolute():
+        report_path = PROJECT_ROOT / report_path
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write('palavra,esperado,previsto\n')
         for word, expected, predicted in mismatches:
