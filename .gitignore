@@ -69,7 +69,13 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 log/
-checkpoints/
+
+# Checkpoints: ignore training history, version only final checkpoints per accent
+checkpoints/*
+!checkpoints/*/
+checkpoints/*/*
+!checkpoints/*/encoder_e30.pth
+!checkpoints/*/decoder_e30.pth
 # Flask stuff:
 instance/
 .webassets-cache
