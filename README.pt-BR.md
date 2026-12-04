@@ -23,7 +23,7 @@ A conversão grafema-fonema (G2P) mapeia palavras escritas para suas respectivas
 * **Modelo e Pipeline (`model.py`, `train.py`, `inference.py`):** Modelo G2P neural sequência-a-sequência com mecanismo de atenção (`attention/attention-bidi.jpg`), pipeline de treinamento e script de inferência com saída opcional em X-SAMPA e visualização de atenção (`--visualize`).
 
 
-* **Testes em Lote e por Sotaque (`batch_test.py`, `test_all_accents.py`, `list.txt`):** Scripts para inferência em lote (`results/resultado_<sotaque>.txt`, com sotaque padrão `spx`) e testes entre diferentes sotaques/variantes.
+* **Testes em Lote e por Sotaque (`batch_test.py`, `evaluation/test_all_accents.py`, `list.txt`):** Scripts para inferência em lote (`results/resultado_<sotaque>.txt`, com sotaque padrão `spx`) e testes entre diferentes sotaques/variantes.
 
 
 * **Dados, Léxicos e Avaliação (`CSVs/`, `resources/`, `utils/`, `evaluation/`):** Processamento de CSVs/léxicos, recursos fonéticos regionais, utilitários de conversão X-SAMPA e métricas/testes de avaliação.
@@ -161,10 +161,7 @@ O nome padrão do arquivo de saída é `resultado_<sotaque>.txt`, dentro da past
 ### Testes entre todas as regiões
 
 ```bash
-# Teste rápido do projeto com as 10 regiões e dois formatos
-python test_all_accents.py
-
-# Mesma suíte localizada em evaluation
+# Suíte oficial do projeto com todas as regiões e dois formatos
 python evaluation/test_all_accents.py
 ```
 

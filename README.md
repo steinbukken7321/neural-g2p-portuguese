@@ -24,7 +24,7 @@ Grapheme-to-phoneme (G2P) conversion maps written words into phonetic transcript
 * **Model and Pipeline (`model.py`, `train.py`, `inference.py`):** Sequence-to-sequence neural G2P model with an attention mechanism (`attention/attention-bidi.jpg`), training pipeline, and inference script with optional X-SAMPA output and attention visualization (`--visualize`).
 
 
-* **Batch and Accent Testing (`batch_test.py`, `test_all_accents.py`, `list.txt`):** Scripts for batch inference (`results/resultado_<accent>.txt`, with `spx` as default accent) and testing across different accents/variants.
+* **Batch and Accent Testing (`batch_test.py`, `evaluation/test_all_accents.py`, `list.txt`):** Scripts for batch inference (`results/resultado_<accent>.txt`, with `spx` as default accent) and testing across different accents/variants.
 
 
 * **Data, Lexicons and Evaluation (`CSVs/`, `resources/`, `utils/`, `evaluation/`):** CSV/lexicon processing, regional phonetic resources, X-SAMPA conversion utilities, and evaluation metrics/tests.
@@ -162,10 +162,7 @@ The default output filename is `resultado_<accent>.txt`, inside the `results` di
 ### Testing Across All Regions
 
 ```bash
-# Quick project test across 10 regions and both formats
-python test_all_accents.py
-
-# Same suite from the evaluation directory
+# Canonical project test across all regions and both formats
 python evaluation/test_all_accents.py
 ```
 
