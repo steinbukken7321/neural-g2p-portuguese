@@ -27,10 +27,14 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 REGIONS = ["lda", "rjo", "rjx", "spx", "spo", "map", "mpx", "lbx", "lbn", "dli"]
 SENTENCE = "olá, vamos testar esse projeto."
 EPOCHS = int(os.getenv("EPOCHS", "30"))
-OUT = Path("test_results")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+OUT = PROJECT_ROOT / "test_results"
 
 # Palavras para comparar sotaques (palatalização, rótico, /s/ em coda, nasais,
 # palavras fora do léxico, estrangeirismos).
@@ -72,7 +76,7 @@ def run(cmd, env=None, timeout=900):
     e["PYTHONIOENCODING"] = "utf-8"
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout, env=e)
+                           errors="replace", timeout=timeout, env=e, cwd=PROJECT_ROOT)
         return {"rc": p.returncode, "secs": round(time.time() - t0, 1),
                 "stdout": p.stdout.strip(), "stderr": p.stderr.strip()}
     except subprocess.TimeoutExpired:
@@ -90,7 +94,7 @@ def last_line(text):
 # ----------------------------------------------------------------------------
 def worker(region, n, out_json):
     os.environ["SOTAQUE"] = region
-    sys.path.insert(0, os.getcwd())
+    sys.path.insert(0, str(PROJECT_ROOT))
     import torch
     from model import Encoder, Decoder
     from utils.data import ParserLexicon
@@ -178,10 +182,10 @@ def worker(region, n, out_json):
 # ----------------------------------------------------------------------------
 def test_region(region, n):
     r = {"region": region}
-    enc = f"checkpoints/{region}/encoder_e{EPOCHS:02}.pth"
-    dec = f"checkpoints/{region}/decoder_e{EPOCHS:02}.pth"
-    lex = f"resources/lexicons/{region}.json"
-    r["files"] = {p: os.path.exists(p) for p in (enc, dec, lex)}
+    enc = PROJECT_ROOT / "checkpoints" / region / f"encoder_e{EPOCHS:02}.pth"
+    dec = PROJECT_ROOT / "checkpoints" / region / f"decoder_e{EPOCHS:02}.pth"
+    lex = PROJECT_ROOT / "resources" / "lexicons" / f"{region}.json"
+    r["files"] = {str(p.relative_to(PROJECT_ROOT)): p.is_file() for p in (enc, dec, lex)}
     if not all(r["files"].values()):
         r["error"] = "arquivos ausentes: " + ", ".join(p for p, ok in r["files"].items() if not ok)
         return r
@@ -297,7 +301,8 @@ def write_report(results):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--regions", nargs="*", default=REGIONS)
+    ap.add_argument("--regions", nargs="*", choices=REGIONS, default=REGIONS,
+                    help=f"Sotaques a testar (padrão: todos). Disponíveis: {', '.join(REGIONS)}")
     ap.add_argument("--n", type=int, default=1000, help="palavras avaliadas por região")
     ap.add_argument("--smoke-train", metavar="REGIAO", help="treina 1 época (EPOCHS=1) como teste")
     ap.add_argument("--worker")

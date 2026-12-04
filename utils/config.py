@@ -1,6 +1,14 @@
 import os
 import json
 import torch
+from utils.project_paths import (
+    GRAPHEMES_PATH,
+    PHONEMES_PATH,
+    lexicon_path as get_lexicon_path,
+    checkpoint_dir,
+    final_checkpoints,
+    LOG_DIR,
+)
 
 cpu = torch.device('cpu')
 gpu = torch.device('cuda')
@@ -13,11 +21,11 @@ class DataConfig(object):
     sotaque = os.getenv('SOTAQUE', 'spx')
 
     # Grafemas e fonemas são compartilhados entre todos os sotaques
-    graphemes_path = 'resources/global/Graphemes.json'
-    phonemes_path = 'resources/global/Phonemes.json'
+    graphemes_path = GRAPHEMES_PATH
+    phonemes_path = PHONEMES_PATH
 
     # Léxico é específico de cada sotaque
-    lexicon_path = f'resources/lexicons/{sotaque}.json'
+    lexicon_path = get_lexicon_path(sotaque)
 
 
 class ModelConfig(object):
@@ -33,11 +41,10 @@ class TrainConfig(object):
     lr = 2e-4
     batch_size = 64
     epochs = int(os.getenv('EPOCHS', '30'))
-    log_path = f'log/{DataConfig.sotaque}'
-    checkpoints_path = f'checkpoints/{DataConfig.sotaque}'
+    log_path = LOG_DIR / DataConfig.sotaque
+    checkpoints_path = checkpoint_dir(DataConfig.sotaque)
 
 
 class TestConfig(object):
     device = cpu
-    encoder_model_path = f'checkpoints/{DataConfig.sotaque}/encoder_e{TrainConfig.epochs:02}.pth'
-    decoder_model_path = f'checkpoints/{DataConfig.sotaque}/decoder_e{TrainConfig.epochs:02}.pth'
+    encoder_model_path, decoder_model_path = final_checkpoints(DataConfig.sotaque)

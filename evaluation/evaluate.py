@@ -3,10 +3,21 @@ import os
 import argparse
 import json
 import random
+import sys
+from pathlib import Path
 
-parser = argparse.ArgumentParser(description='Avaliação de acurácia do modelo G2P por sotaque/região.')
-parser.add_argument('--sotaque', type=str, default=None,
-                     help='Código do sotaque/região a avaliar (ex: spx, rjx)')
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+ACCENTS = sorted(path.stem for path in (PROJECT_ROOT / "resources" / "lexicons").glob("*.json"))
+
+parser = argparse.ArgumentParser(
+    description='Avaliação de acurácia do modelo G2P por sotaque/região.',
+    epilog='Exemplo: python evaluation/evaluate.py --sotaque spx --sample_size 500'
+)
+parser.add_argument('--sotaque', type=str, default='spx', choices=ACCENTS,
+                    help=f'Sotaque a avaliar (spx por padrão). Disponíveis: {", ".join(ACCENTS)}')
 parser.add_argument('--sample_size', type=int, default=None,
                      help='Avalia apenas uma amostra aleatória do léxico (padrão: todas as palavras)')
 parser.add_argument('--seed', type=int, default=42)
@@ -24,8 +35,11 @@ from utils.config import DataConfig, ModelConfig, TestConfig
 
 
 def load_model(model_path, model):
+    model_path = Path(model_path)
+    if not model_path.is_file():
+        raise FileNotFoundError(f'Checkpoint não encontrado: {model_path}')
     model.load_state_dict(torch.load(
-        model_path, map_location=lambda storage, loc: storage
+        model_path, map_location="cpu", weights_only=True
     ))
     model.to(TestConfig.device)
     model.eval()

@@ -1,14 +1,30 @@
 #!/usr/bin/env python3
 import os
 import argparse
+import sys
+from pathlib import Path
 
-parser = argparse.ArgumentParser(description='Inferência do modelo G2P por sotaque/região.')
-parser.add_argument('--sotaque', type=str, default=None,
-                     help='Código do sotaque/região para inferência (ex: spx, rjx)')
-parser.add_argument('--sentence', type=str, default='olá, vamos testar esse projeto.')
-parser.add_argument('--visualize', action='store_true')
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+from utils.project_paths import (
+    ATTENTION_DIR,
+    available_accents,
+)
+
+ACCENTS = available_accents()
+parser = argparse.ArgumentParser(
+    description='Converte uma frase em fonemas IPA ou X-SAMPA.',
+    epilog='Exemplo: python inference.py --sotaque rjx --format xsampa --sentence "cidade maravilhosa"'
+)
+parser.add_argument('--sotaque', type=str, default='spx', choices=ACCENTS,
+                    help=f'Sotaque/região (spx por padrão). Disponíveis: {", ".join(ACCENTS)}')
+parser.add_argument('--sentence', type=str, default='olá, vamos testar esse projeto.',
+                    help='Frase a converter (padrão: "olá, vamos testar esse projeto.")')
+parser.add_argument('--visualize', action='store_true',
+                    help='Salva imagens dos pesos de atenção em attention/<sotaque>/')
 parser.add_argument('--format', type=str, default='ipa', choices=['ipa', 'xsampa'],
-                     help='Formato de saída fonética (ipa ou xsampa)')
+                    help='Formato de saída fonética: ipa (padrão) ou xsampa')
 args = parser.parse_args()
 
 if args.sotaque:
@@ -16,6 +32,8 @@ if args.sotaque:
 
 import torch
 import torch.nn as nn
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from utils.data import ParserLexicon
@@ -26,8 +44,14 @@ from utils.phonetic_maps import convert_to_xsampa
 
 
 def load_model(model_path, model):
+    model_path = Path(model_path)
+    if not model_path.is_file():
+        raise FileNotFoundError(
+            f'Checkpoint não encontrado: {model_path}\n'
+            f'Treine o sotaque "{DataConfig.sotaque}" ou restaure os arquivos e30.'
+        )
     model.load_state_dict(torch.load(
-        model_path, map_location=lambda storage, loc: storage
+        model_path, map_location="cpu", weights_only=True
     ))
     model.to(TestConfig.device)
     model.eval()
@@ -69,8 +93,9 @@ class G2P(object):
             plt.imshow(att_weights, cmap='gray')
             plt.yticks(range(y), ['<sos>'] + list(word) + ['<eos>'])
             plt.xticks(range(x), phonemes)
-            os.makedirs(f'attention/{DataConfig.sotaque}', exist_ok=True)
-            plt.savefig(f'attention/{DataConfig.sotaque}/{word}.png')
+            output_dir = ATTENTION_DIR / DataConfig.sotaque
+            output_dir.mkdir(parents=True, exist_ok=True)
+            plt.savefig(output_dir / f'{word}.png', dpi=150)
         return phonemes
 
 
