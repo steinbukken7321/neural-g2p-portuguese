@@ -1,11 +1,30 @@
 #!/usr/bin/env python3
 import os
 import argparse
+import subprocess
+import sys
+from pathlib import Path
 
 parser = argparse.ArgumentParser(description='Treinamento do modelo G2P por sotaque/região.')
 parser.add_argument('--sotaque', type=str, default=None,
-                     help='Código do sotaque/região a treinar (ex: spx, rjx, lbx...)')
+                     help='Código do sotaque/região a treinar (ex: spx, rjx) ou "all"')
 args = parser.parse_args()
+
+if args.sotaque and args.sotaque.lower() == 'all':
+    script_path = Path(__file__).resolve()
+    lexicon_dir = script_path.parent / 'resources' / 'lexicons'
+    accents = sorted(path.stem for path in lexicon_dir.glob('*.json'))
+    if not accents:
+        parser.error(f'Nenhum léxico encontrado em {lexicon_dir}')
+
+    for accent in accents:
+        print(f'\n{"=" * 20} Treinando sotaque: {accent} {"=" * 20}', flush=True)
+        subprocess.run(
+            [sys.executable, str(script_path), '--sotaque', accent],
+            cwd=script_path.parent,
+            check=True
+        )
+    raise SystemExit(0)
 
 if args.sotaque:
     os.environ['SOTAQUE'] = args.sotaque
