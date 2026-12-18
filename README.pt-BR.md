@@ -66,6 +66,40 @@ O repositório já inclui os checkpoints finais treinados em
 `checkpoints/<sotaque>/`. Portanto, a inferência pode ser testada imediatamente
 após clonar o projeto e instalar as dependências; não é necessário treinar do zero.
 
+### Primeira Inferência
+
+A partir da raiz do repositório, execute uma primeira predição usando o checkpoint `spx` incluído:
+
+```bash
+python inference.py --sotaque spx --sentence "olá, vamos testar esse projeto."
+```
+
+O formato padrão da saída é IPA. Para ver as demais opções disponíveis:
+
+```bash
+python inference.py --help
+```
+
+### Sotaques Disponíveis
+
+Cada código corresponde a um léxico em `resources/lexicons/<código>.json` e a um modelo em `checkpoints/<código>/`.
+Os links abaixo levam ao dicionário regional correspondente no [Portal da Língua Portuguesa](http://www.portaldalinguaportuguesa.org/).
+
+| Cidade / variante | Código |
+| --- | --- |
+| [Luanda](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=lda&search=) | `lda` |
+| [Rio de Janeiro (não padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=rjo&search=) | `rjo` |
+| [Rio de Janeiro (padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=rjx&search=) | `rjx` |
+| [São Paulo (padrão, predefinido)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=spx&search=) | `spx` |
+| [São Paulo (não padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=spo&search=) | `spo` |
+| [Maputo (não padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=map&search=) | `map` |
+| [Maputo (padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=mpx&search=) | `mpx` |
+| [Lisboa (padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=lbx&search=) | `lbx` |
+| [Lisboa (não padrão)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=lbn&search=) | `lbn` |
+| [Díli](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=dli&search=) | `dli` |
+
+Use os códigos exatamente como listados, por exemplo: `python inference.py --sotaque rjx`. O comando `python inference.py --help` também lista os códigos válidos.
+
 ## Uso e Comandos
 
 Execute todos os comandos abaixo a partir da raiz do repositório.
@@ -95,7 +129,7 @@ python train.py --sotaque all
 python train.py --help
 ```
 
-Os sotaques disponíveis são `spx`, `spo`, `rjx`, `rjo`, `mpx`, `map`, `lbx`, `lbn`, `lda` e `dli`. Os parâmetros de modelo e treinamento estão em `utils/config.py`.
+Os códigos dos sotaques estão listados acima. Os parâmetros de modelo e treinamento estão em `utils/config.py`.
 
 Para alterar temporariamente o número de épocas no PowerShell:
 

@@ -67,6 +67,40 @@ The repository includes the trained final checkpoints in `checkpoints/<accent>/`
 This means that inference can be tested immediately after cloning and installing
 the dependencies; training from scratch is only needed to produce a new model.
 
+### Quick Inference
+
+From the repository root, run a first prediction with the included `spx` checkpoint:
+
+```bash
+python inference.py --sotaque spx --sentence "olá, vamos testar esse projeto."
+```
+
+IPA is the default output format. To see the other available options:
+
+```bash
+python inference.py --help
+```
+
+### Available Accents
+
+Each code corresponds to a lexicon in `resources/lexicons/<code>.json` and a model in `checkpoints/<code>/`.
+The links below point to the matching regional dictionary on the [Portal da Língua Portuguesa](http://www.portaldalinguaportuguesa.org/).
+
+| City / variant | Code |
+| --- | --- |
+| [Luanda](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=lda&search=) | `lda` |
+| [Rio de Janeiro (non-standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=rjo&search=) | `rjo` |
+| [Rio de Janeiro (standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=rjx&search=) | `rjx` |
+| [São Paulo (standard, default)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=spx&search=) | `spx` |
+| [São Paulo (non-standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=spo&search=) | `spo` |
+| [Maputo (non-standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=map&search=) | `map` |
+| [Maputo (standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=mpx&search=) | `mpx` |
+| [Lisbon (standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=lbx&search=) | `lbx` |
+| [Lisbon (non-standard)](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=lbn&search=) | `lbn` |
+| [Dili](https://www.portaldalinguaportuguesa.org/index.php?action=fonetica&act=list&region=dli&search=) | `dli` |
+
+Use the codes exactly as listed, for example `python inference.py --sotaque rjx`. The CLI also lists valid codes with `python inference.py --help`.
+
 ## Usage and Commands
 
 Run all commands below from the repository root.
@@ -96,7 +130,7 @@ python train.py --sotaque all
 python train.py --help
 ```
 
-The available accents are `spx`, `spo`, `rjx`, `rjo`, `mpx`, `map`, `lbx`, `lbn`, `lda`, and `dli`. Model and training parameters are in `utils/config.py`.
+The accent codes are listed above. Model and training parameters are in `utils/config.py`.
 
 To temporarily change the epoch count in PowerShell:
 
